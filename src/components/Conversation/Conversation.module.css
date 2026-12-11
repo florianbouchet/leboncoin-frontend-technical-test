@@ -41,7 +41,15 @@
   font-size: 0.8125rem;
 }
 
-/* Zone des messages : seule partie qui défile, l'en-tête reste visible. */
+/* Entre l'en-tête et la saisie : prend toute la hauteur restante. */
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* Zone des messages : seule partie qui défile, l'en-tête et la saisie restent visibles. */
 .log {
   flex: 1;
   overflow-y: auto;
@@ -103,6 +111,114 @@
 .mine .bubble {
   background: #1d4ed8;
   color: #fff;
+}
+
+/* Bandeau discret : le serveur ne répond plus, mais la conversation reste lisible. */
+.offline {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* Message pas encore confirmé par le serveur. */
+.pending .bubble {
+  opacity: 0.7;
+}
+
+.status {
+  margin: 0.125rem 0.75rem 0;
+  align-self: flex-end;
+  color: #666;
+  font-size: 0.75rem;
+}
+
+/* Saisie collée en bas, comme sur le croquis. */
+.composer {
+  padding: 0.5rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 1px solid #eee;
+  background: #fff;
+}
+
+.composerRow {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  padding: 0.25rem 0.25rem 0.25rem 1.25rem;
+  border: 1px solid #c4c4c4;
+  border-radius: 1.5rem;
+  background: #fff;
+}
+
+/* Même contour de focus que le reste de l'appli, mais autour de toute la barre. */
+.composerRow:has(.field:focus-visible) {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.field {
+  flex: 1;
+  min-height: 2.5rem;
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  /* 16 px minimum : en dessous, Safari iOS zoome sur le champ. */
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  resize: none;
+}
+
+/* Le contour de focus est porté par toute la barre (focus-within). */
+.field:focus-visible {
+  outline: none;
+}
+
+.send {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #1d4ed8;
+  cursor: pointer;
+}
+
+.send:hover:not(:disabled) {
+  background: #eef2ff;
+}
+
+.send:disabled {
+  color: #9a9a9a;
+  cursor: not-allowed;
+}
+
+.counter {
+  margin: 0.25rem 1rem 0;
+  color: #666;
+  font-size: 0.8125rem;
+  text-align: right;
+}
+
+.counterOver {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.sendError {
+  margin: 0 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.875rem;
 }
 
 .state {

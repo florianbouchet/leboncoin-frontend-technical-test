@@ -5,6 +5,7 @@ import { ApiError } from '../../api/errors'
 import { useConversations } from '../../hooks/useConversations'
 import { useMessages } from '../../hooks/useMessages'
 import { formatLastMessageDate } from '../../utils/formatLastMessageDate'
+import { MessageComposer } from './MessageComposer'
 import { MessageList } from './MessageList'
 import styles from './Conversation.module.css'
 
@@ -34,7 +35,9 @@ export function ConversationView({ conversationId }: ConversationViewProps): Rea
     )
   }
 
-  if (conversationId !== null && conversations.isError) {
+  // Erreur bloquante seulement si rien n'a jamais été chargé : un rechargement en échec
+  // (serveur tombé après coup) ne doit pas effacer une conversation déjà affichée.
+  if (conversationId !== null && conversations.isError && !conversations.data) {
     return (
       <div role="alert" className={styles.state}>
         <p>Impossible de charger la conversation. {errorMessage(conversations.error)}</p>
@@ -83,27 +86,37 @@ export function ConversationView({ conversationId }: ConversationViewProps): Rea
         )}
       </header>
 
-      {messages.isPending ? (
-        <p role="status" className={styles.state}>
-          Chargement des messages…
-        </p>
-      ) : messages.isError ? (
-        <div role="alert" className={styles.state}>
-          <p>Impossible de charger les messages. {errorMessage(messages.error)}</p>
-          <button
-            type="button"
-            className={styles.retry}
-            onClick={() => messages.refetch()}
-            disabled={messages.isFetching}
-          >
-            {messages.isFetching ? 'Nouvel essai…' : 'Réessayer'}
-          </button>
-        </div>
-      ) : messages.data.length === 0 ? (
-        <p className={styles.state}>Aucun message pour le moment.</p>
-      ) : (
-        <MessageList messages={messages.data} otherNickname={nickname} />
-      )}
+      <div className={styles.body}>
+        {/* Les messages déjà chargés restent affichés même si un rechargement échoue. */}
+        {messages.isError && messages.data && (
+          <p role="status" className={styles.offline}>
+            Connexion au serveur perdue. Nouvel essai automatique…
+          </p>
+        )}
+        {messages.isPending ? (
+          <p role="status" className={styles.state}>
+            Chargement des messages…
+          </p>
+        ) : messages.isError && !messages.data ? (
+          <div role="alert" className={styles.state}>
+            <p>Impossible de charger les messages. {errorMessage(messages.error)}</p>
+            <button
+              type="button"
+              className={styles.retry}
+              onClick={() => messages.refetch()}
+              disabled={messages.isFetching}
+            >
+              {messages.isFetching ? 'Nouvel essai…' : 'Réessayer'}
+            </button>
+          </div>
+        ) : messages.data.length === 0 ? (
+          <p className={styles.state}>Aucun message pour le moment.</p>
+        ) : (
+          <MessageList messages={messages.data} otherNickname={nickname} />
+        )}
+      </div>
+
+      <MessageComposer conversationId={conversation.id} />
     </>
   )
 }

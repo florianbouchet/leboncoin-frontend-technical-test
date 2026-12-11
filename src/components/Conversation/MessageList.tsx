@@ -52,13 +52,20 @@ export function MessageList({ messages, otherNickname }: MessageListProps): Reac
               <time dateTime={row.date.toISOString()}>{row.label}</time>
             </li>
           ) : (
-            <li key={row.key} className={row.message.isMine ? styles.mine : styles.theirs}>
+            <li
+              key={row.key}
+              className={[row.message.isMine ? styles.mine : styles.theirs, row.message.pending && styles.pending]
+                .filter(Boolean)
+                .join(' ')}
+            >
               {row.message.isMine ? (
                 <span className="visually-hidden">Vous</span>
               ) : (
                 row.showAuthor && <span className={styles.author}>{otherNickname}</span>
               )}
               <p className={styles.bubble}>{row.message.body}</p>
+              {/* Affichage optimiste : le serveur n'a pas encore confirmé. */}
+              {row.message.pending && <span className={styles.status}>Envoi en cours…</span>}
             </li>
           ),
         )}
