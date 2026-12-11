@@ -21,7 +21,7 @@ const SIMULATIONS: Array<{ value: NetworkSimulation; label: string }> = [
 ]
 
 /** Bandeau de session : panne simulée (bonus 2), compte connecté et déconnexion. */
-export function AppHeader(): ReactElement | null {
+export function AppHeader(): ReactElement {
   const userId = useLoggedUserId()
   const user = useCurrentUser()
   const router = useRouter()
@@ -39,7 +39,9 @@ export function AppHeader(): ReactElement | null {
     }
   }, [userId, router])
 
-  if (userId === null) return null
+  // Session pas encore lue (rendu serveur, hydratation) : place réservée, vide, pour que la page
+  // ne soit pas poussée vers le bas à l'apparition du bandeau (décalage de mise en page, CLS).
+  if (userId === null) return <div className={styles.header} aria-hidden="true" />
 
   function handleLogOut() {
     loggingOut.current = true
