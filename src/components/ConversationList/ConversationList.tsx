@@ -15,7 +15,9 @@ export function ConversationList(): ReactElement {
     )
   }
 
-  if (isError) {
+  // Erreur bloquante seulement si rien n'a jamais été chargé : la liste déjà affichée
+  // reste visible si un rechargement échoue.
+  if (isError && !data) {
     return (
       <div role="alert" className={styles.state}>
         <p>

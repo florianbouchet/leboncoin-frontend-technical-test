@@ -42,9 +42,11 @@ export function useSendMessage(conversationId: number) {
 
     // Resynchroniser, seulement après le DERNIER envoi en cours
     // (sinon le rechargement du premier effacerait l'affichage optimiste du second).
+    // Sans `return` : l'envoi se termine tout de suite. Renvoyer la promesse ferait attendre
+    // le rechargement (et ses nouvelles tentatives) avant d'annoncer un échec d'envoi.
     onSettled: () => {
       if (queryClient.isMutating({ mutationKey }) === 1) {
-        return queryClient.invalidateQueries({ queryKey: messagesKey })
+        void queryClient.invalidateQueries({ queryKey: messagesKey })
       }
     },
   })
