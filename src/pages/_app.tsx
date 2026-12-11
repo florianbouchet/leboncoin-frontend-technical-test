@@ -1,9 +1,10 @@
 import type { AppProps } from 'next/app'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import { HydrationBoundary, QueryClientProvider } from '@tanstack/react-query'
 import { AppHeader } from '../components/AppHeader/AppHeader'
 import { makeQueryClient } from '../lib/queryClient'
+import { CONTENT_ID, focusPageTitle } from '../utils/focusPageTitle'
 import { LOGIN_PATH } from '../utils/session'
 import '../styles/globals.css'
 
@@ -16,11 +17,24 @@ export default function App({ Component, pageProps }: AppProps) {
   const [queryClient] = useState(makeQueryClient)
   const router = useRouter()
 
+  // Navigation dans l'appli : focus sur le titre de la nouvelle page (pas au premier chargement,
+  // pour que Tab commence par le lien d'évitement).
+  useEffect(() => {
+    router.events.on('routeChangeComplete', focusPageTitle)
+    return () => router.events.off('routeChangeComplete', focusPageTitle)
+  }, [router.events])
+
   return (
     <QueryClientProvider client={queryClient}>
       <HydrationBoundary state={pageProps.dehydratedState}>
+        {/* Invisible jusqu'au premier Tab : permet de sauter l'en-tête (WCAG 2.4.1). */}
+        <a href={`#${CONTENT_ID}`} className="skip-link">
+          Aller au contenu
+        </a>
         {router.pathname !== LOGIN_PATH && <AppHeader />}
-        <Component {...pageProps} />
+        <div id={CONTENT_ID} tabIndex={-1} className="content">
+          <Component {...pageProps} />
+        </div>
       </HydrationBoundary>
     </QueryClientProvider>
   )

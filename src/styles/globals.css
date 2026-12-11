@@ -34,6 +34,29 @@ body {
   white-space: nowrap;
 }
 
+/* Lien d'évitement : hors de l'écran, visible dès qu'il reçoit le focus au clavier. */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+/* Cibles de focus programmatique (titre, zone de contenu) : pas de cadre, ce ne sont pas des commandes. */
+.content:focus,
+h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 /* Focus visible au clavier sur tout élément interactif (liens des cartes, boutons). */
 :focus-visible {
   outline: 3px solid #1d4ed8;
