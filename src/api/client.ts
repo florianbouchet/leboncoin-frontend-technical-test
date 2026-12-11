@@ -1,7 +1,21 @@
 import { getApiBaseUrl } from './config'
 import { ApiError, messageForStatus } from './errors'
+import { getNetworkSimulation, SLOW_DELAY_MS } from './networkSimulation'
 
 const DEFAULT_TIMEOUT_MS = 10_000
+const NETWORK_ERROR_MESSAGE = 'Impossible de joindre le serveur. Vérifiez votre connexion.'
+
+/** Attente interrompue si la requête est annulée (changement de page, cancelQueries). */
+function wait(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason)
+    const timer = setTimeout(resolve, ms)
+    signal?.addEventListener('abort', () => {
+      clearTimeout(timer)
+      reject(signal.reason)
+    }, { once: true })
+  })
+}
 
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'DELETE'
@@ -14,6 +28,12 @@ interface RequestOptions {
 /** Appel HTTP unique de l'appli : URL de base, délai maximal, erreurs transformées en ApiError. */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal, timeoutMs = DEFAULT_TIMEOUT_MS } = options
+
+  // Panne simulée depuis l'en-tête (bonus 2) : mêmes erreurs qu'une vraie panne.
+  const simulation = getNetworkSimulation()
+  if (simulation === 'unreachable') throw new ApiError('network', NETWORK_ERROR_MESSAGE)
+  if (simulation === 'server-error') throw new ApiError('http', messageForStatus(500), 500)
+  if (simulation === 'slow') await wait(SLOW_DELAY_MS, signal)
 
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort('timeout'), timeoutMs)
@@ -33,7 +53,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     if (controller.signal.aborted) {
       throw new ApiError('timeout', 'Le serveur met trop de temps à répondre.')
     }
-    throw new ApiError('network', 'Impossible de joindre le serveur. Vérifiez votre connexion.')
+    throw new ApiError('network', NETWORK_ERROR_MESSAGE)
   } finally {
     clearTimeout(timer)
     signal?.removeEventListener('abort', onAbort)

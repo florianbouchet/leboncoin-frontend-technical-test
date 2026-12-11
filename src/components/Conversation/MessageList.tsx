@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactElement } from 'react'
 import type { ChatMessage } from '../../api/mappers'
+import type { FailedMessage } from '../../hooks/useFailedMessages'
 import { formatConversationDate } from '../../utils/formatConversationDate'
 import { parisDayKey } from '../../utils/formatLastMessageDate'
 import { formatMessageTime } from '../../utils/formatMessageTime'
@@ -8,6 +9,10 @@ import styles from './Conversation.module.css'
 interface MessageListProps {
   messages: ChatMessage[]
   otherNickname: string
+  /** Envois échoués (bonus 2), affichés après les messages : les plus récents. */
+  failedMessages?: FailedMessage[]
+  onRetry?: (message: FailedMessage) => void
+  onDiscard?: (message: FailedMessage) => void
 }
 
 type Row =
@@ -49,13 +54,19 @@ function toRows(messages: ChatMessage[]): Row[] {
   return rows
 }
 
-export function MessageList({ messages, otherNickname }: MessageListProps): ReactElement {
+export function MessageList({
+  messages,
+  otherNickname,
+  failedMessages = [],
+  onRetry,
+  onDiscard,
+}: MessageListProps): ReactElement {
   const endRef = useRef<HTMLDivElement>(null)
 
   // Défile jusqu'au dernier message à l'ouverture et à chaque nouveau message.
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' })
-  }, [messages.length])
+  }, [messages.length, failedMessages.length])
 
   return (
     // role="log" : les messages ajoutés sont annoncés poliment par les lecteurs d'écran.
@@ -90,6 +101,24 @@ export function MessageList({ messages, otherNickname }: MessageListProps): Reac
             </li>
           ),
         )}
+        {failedMessages.map((failed) => (
+          <li key={`failed-${failed.id}`} className={`${styles.mine} ${styles.failed}`}>
+            <span className="visually-hidden">Vous :</span>
+            <p className={styles.bubble}>{failed.body}</p>
+            <div className={styles.failedStatus}>
+              {/* Annoncé tout de suite aux lecteurs d'écran. */}
+              <span role="alert">{`Non envoyé. ${failed.reason}`}</span>
+              <span className={styles.failedActions}>
+                <button type="button" className={styles.failedAction} onClick={() => onRetry?.(failed)}>
+                  Réessayer
+                </button>
+                <button type="button" className={styles.failedAction} onClick={() => onDiscard?.(failed)}>
+                  Supprimer
+                </button>
+              </span>
+            </div>
+          </li>
+        ))}
       </ol>
       <div ref={endRef} />
     </div>

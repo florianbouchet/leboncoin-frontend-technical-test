@@ -227,13 +227,38 @@
   font-weight: 600;
 }
 
-.sendError {
-  margin: 0 0 0.5rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.5rem;
-  background: #fef2f2;
+/* Message non envoyé (bonus 2) : la bulle reste, avec Réessayer / Supprimer. */
+.failed .bubble {
+  border: 2px solid #b91c1c;
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.failedStatus {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem 0.75rem;
+  margin: 0.25rem 0.75rem 0;
   color: #b91c1c;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.failedActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.failedAction {
+  padding: 0.125rem 0.5rem;
+  border: 0;
+  background: transparent;
+  color: #1d4ed8;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .state {

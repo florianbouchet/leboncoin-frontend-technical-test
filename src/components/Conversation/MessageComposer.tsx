@@ -1,5 +1,4 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactElement } from 'react'
-import { ApiError } from '../../api/errors'
 import { MAX_MESSAGE_LENGTH } from '../../api/messages'
 import { useSendMessage } from '../../hooks/useSendMessage'
 import styles from './Conversation.module.css'
@@ -15,12 +14,8 @@ interface MessageComposerProps {
 
 export function MessageComposer({ conversationId }: MessageComposerProps): ReactElement {
   const [value, setValue] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const { mutateAsync } = useSendMessage(conversationId)
+  const { mutate } = useSendMessage(conversationId)
   const fieldRef = useRef<HTMLTextAreaElement>(null)
-  // Valeur à jour lue après un envoi asynchrone (la variable `value` du rendu serait périmée).
-  const valueRef = useRef(value)
-  valueRef.current = value
   const counterId = useId()
 
   const length = value.trim().length
@@ -35,50 +30,29 @@ export function MessageComposer({ conversationId }: MessageComposerProps): React
     field.style.height = `${Math.min(field.scrollHeight, MAX_HEIGHT_PX)}px`
   }, [value])
 
-  async function send() {
+  function send() {
     if (!canSend) return
-    const body = value
     // Champ vidé tout de suite : un double clic ou une double Entrée trouve un champ vide et ne fait rien.
+    // En cas d'échec, le texte n'est pas perdu : il reste dans la bulle « Non envoyé » (Réessayer / Supprimer).
+    mutate(value)
     setValue('')
-    setError(null)
-
-    try {
-      // mutateAsync plutôt que mutate : chaque envoi reçoit SA propre erreur, même s'il y en a plusieurs en cours.
-      await mutateAsync(body)
-    } catch (caught) {
-      const reason = caught instanceof ApiError ? caught.message : 'Une erreur inattendue est survenue.'
-      if (valueRef.current === '') {
-        setValue(body)
-        setError(`Message non envoyé. ${reason}`)
-      } else {
-        // L'utilisateur a déjà commencé un autre message : on ne l'écrase pas, on rappelle le texte perdu.
-        setError(`Message non envoyé : « ${body.trim()} ». ${reason}`)
-      }
-      fieldRef.current?.focus()
-    }
   }
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    void send()
+    send()
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     // Entrée envoie ; Maj+Entrée passe à la ligne ; pas d'envoi pendant une saisie IME (accents composés, japonais…).
     if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault()
-      void send()
+      send()
     }
   }
 
   return (
     <form className={styles.composer} onSubmit={handleSubmit}>
-      {error && (
-        <p role="alert" className={styles.sendError}>
-          {error}
-        </p>
-      )}
-
       <div className={styles.composerRow}>
         <label htmlFor={`${counterId}-field`} className="visually-hidden">
           Votre message

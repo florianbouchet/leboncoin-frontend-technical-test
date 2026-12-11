@@ -3,6 +3,7 @@ import Head from 'next/head'
 import Link from 'next/link'
 import { ApiError } from '../../api/errors'
 import { useConversations } from '../../hooks/useConversations'
+import { useFailedMessages } from '../../hooks/useFailedMessages'
 import { useMessages } from '../../hooks/useMessages'
 import { formatLastMessageDate } from '../../utils/formatLastMessageDate'
 import { MessageComposer } from './MessageComposer'
@@ -26,6 +27,7 @@ export function ConversationView({ conversationId }: ConversationViewProps): Rea
 
   // Les messages ne sont demandés qu'une fois la conversation reconnue comme mienne.
   const messages = useMessages(conversationId ?? 0, { enabled: conversation !== undefined })
+  const { failed, retry, discard } = useFailedMessages(conversationId ?? 0)
 
   if (conversationId !== null && conversations.isPending) {
     return (
@@ -110,10 +112,16 @@ export function ConversationView({ conversationId }: ConversationViewProps): Rea
               {messages.isFetching ? 'Nouvel essai…' : 'Réessayer'}
             </button>
           </div>
-        ) : messages.data.length === 0 ? (
+        ) : messages.data.length === 0 && failed.length === 0 ? (
           <p className={styles.state}>Aucun message pour le moment.</p>
         ) : (
-          <MessageList messages={messages.data} otherNickname={nickname} />
+          <MessageList
+            messages={messages.data}
+            otherNickname={nickname}
+            failedMessages={failed}
+            onRetry={retry}
+            onDiscard={discard}
+          />
         )}
       </div>
 

@@ -15,6 +15,8 @@ export function useSendMessage(conversationId: number) {
 
   return useMutation({
     mutationKey,
+    // Un envoi échoué reste en mémoire jusqu'à « Réessayer » ou « Supprimer » (bulle « Non envoyé »).
+    gcTime: Infinity,
     mutationFn: (body: string) => sendMessage({ conversationId, authorId, body }),
 
     onMutate: async (body) => {
@@ -36,7 +38,8 @@ export function useSendMessage(conversationId: number) {
       return { previous }
     },
 
-    // Échec : on retire le message fantôme. Le texte reste disponible dans `variables` pour le réessayer.
+    // Échec : on retire le message optimiste du cache. La bulle « Non envoyé » est affichée à partir de
+    // l'envoi échoué lui-même (texte dans `variables`, voir useFailedMessages), qui survit aux rechargements.
     onError: (_error, _body, context) => {
       queryClient.setQueryData(messagesKey, context?.previous)
     },
