@@ -36,3 +36,6 @@ yarn-error.log*
 
 # SWC
 .swc
+
+# tsc (compilation incrémentale du tsconfig)
+*.tsbuildinfo
