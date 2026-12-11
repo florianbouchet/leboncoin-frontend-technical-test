@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { LOGIN_PATH, parseUserId, SESSION_COOKIE } from './utils/session'
+import { LOGIN_PATH, loginUrl, parseUserId, SESSION_COOKIE } from './utils/session'
 
 /**
  * Exécuté avant chaque page : sans session, redirection vers /connexion
@@ -11,9 +11,7 @@ export function middleware(request: NextRequest): NextResponse {
   const onLoginPage = pathname === LOGIN_PATH
 
   if (userId === null && !onLoginPage) {
-    const loginUrl = new URL(LOGIN_PATH, request.url)
-    loginUrl.searchParams.set('next', `${pathname}${search}`)
-    return NextResponse.redirect(loginUrl)
+    return NextResponse.redirect(new URL(loginUrl(`${pathname}${search}`), request.url))
   }
 
   if (userId !== null && onLoginPage) {

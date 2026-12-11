@@ -10,7 +10,7 @@ import {
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { useLoggedUserId } from '../../hooks/useLoggedUserId'
 import { getLoggedUserId } from '../../utils/getLoggedUserId'
-import { LOGIN_PATH, logOut } from '../../utils/session'
+import { LOGIN_PATH, loginUrl, logOut } from '../../utils/session'
 import styles from './AppHeader.module.css'
 
 const SIMULATIONS: Array<{ value: NetworkSimulation; label: string }> = [
@@ -35,7 +35,7 @@ export function AppHeader(): ReactElement | null {
   // Le cookie est relu ici : pendant l'hydratation, `userId` vaut encore null.
   useEffect(() => {
     if (!loggingOut.current && getLoggedUserId() === null) {
-      void router.replace(`${LOGIN_PATH}?next=${encodeURIComponent(router.asPath)}`)
+      void router.replace(loginUrl(router.asPath))
     }
   }, [userId, router])
 

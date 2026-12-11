@@ -9,6 +9,11 @@ export const LOGIN_PATH = '/connexion'
 
 const MAX_AGE_SECONDS = 60 * 60 * 24 * 30
 
+/** Page de connexion, avec la page demandée pour y revenir ensuite (rien pour l'accueil, la destination par défaut). */
+export function loginUrl(requestedPath: string): string {
+  return requestedPath === '/' ? LOGIN_PATH : `${LOGIN_PATH}?next=${encodeURIComponent(requestedPath)}`
+}
+
 /** « 12 » → 12 ; tout ce qui n'est pas un entier strictement positif → null. */
 export function parseUserId(value: string | null | undefined): number | null {
   if (typeof value !== 'string') return null
