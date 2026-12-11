@@ -62,6 +62,16 @@ describe('Liste des conversations', () => {
     expect(screen.queryByText(/invalid date/i)).not.toBeInTheDocument()
   })
 
+  it('propose de démarrer une nouvelle conversation', async () => {
+    mockedRequest.mockResolvedValue(conversations)
+    renderWithClient(<Home />)
+
+    expect(await screen.findByRole('link', { name: /nouvelle conversation/i })).toHaveAttribute(
+      'href',
+      '/conversations/nouvelle',
+    )
+  })
+
   it('annonce le chargement', () => {
     mockedRequest.mockReturnValue(new Promise(() => {}))
     renderWithClient(<Home />)
