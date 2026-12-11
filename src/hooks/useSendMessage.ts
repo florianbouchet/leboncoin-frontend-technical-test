@@ -49,6 +49,8 @@ export function useSendMessage(conversationId: number) {
       if (queryClient.isMutating({ mutationKey }) === 1) {
         void queryClient.invalidateQueries({ queryKey: messagesKey })
       }
+      // La liste aussi : l'API recalcule la date du dernier message, la conversation remonte en tête.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.conversations(authorId) })
     },
   })
 }

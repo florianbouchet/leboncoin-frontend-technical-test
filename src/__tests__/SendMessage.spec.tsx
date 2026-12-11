@@ -51,9 +51,10 @@ beforeEach(() => {
 const postCalls = () => mockedRequest.mock.calls.filter(([, options]) => options?.method === 'POST')
 
 async function renderConversation() {
-  renderWithClient(<ConversationPage />)
+  const { queryClient } = renderWithClient(<ConversationPage />)
   await screen.findByText('Parfait, à demain !')
   return {
+    queryClient,
     field: screen.getByRole('textbox', { name: /message/i }),
     sendButton: screen.getByRole('button', { name: /envoyer/i }),
   }
@@ -74,6 +75,23 @@ describe('Envoi de message', () => {
     expect(await screen.findByText('À demain 10 h.')).toBeInTheDocument()
     expect(postCalls()).toHaveLength(1)
     expect(postCalls()[0][1]?.body).toMatchObject({ conversationId: 3, authorId: 1, body: 'À demain 10 h.' })
+  })
+
+  it('fait recharger la liste des conversations après un envoi (date et ordre du dernier message)', async () => {
+    const { field, sendButton, queryClient } = await renderConversation()
+    const conversationsLoads = () => mockedRequest.mock.calls.filter(([path]) => path === '/conversations/1').length
+    const loadsBefore = conversationsLoads()
+
+    type(field, 'Nouveau message')
+    fireEvent.click(sendButton)
+
+    await screen.findByText('Nouveau message')
+    // La liste est rechargée (elle est affichée ici, dans l'en-tête) ou marquée périmée pour son prochain affichage.
+    await waitFor(() =>
+      expect(
+        conversationsLoads() > loadsBefore || queryClient.getQueryState(['conversations', 1])?.isInvalidated,
+      ).toBe(true),
+    )
   })
 
   it('envoie avec Entrée, mais Maj+Entrée ne fait que passer à la ligne', async () => {
