@@ -64,8 +64,9 @@ export function ConversationView({ conversationId }: ConversationViewProps): Rea
     )
   }
 
-  // Le dernier message chargé fait foi ; à défaut, la date fournie par la liste.
-  const lastMessageAt = messages.data?.at(-1)?.sentAt ?? conversation.lastMessageAt
+  // Les messages chargés font foi : la liste peut annoncer un « dernier message » qui n'existe pas
+  // (données de départ : conversation 3 datée, mais vide). Tant qu'ils chargent, la date de la liste.
+  const lastMessageAt = messages.data ? (messages.data.at(-1)?.sentAt ?? null) : conversation.lastMessageAt
   const { nickname } = conversation.otherUser
 
   return (

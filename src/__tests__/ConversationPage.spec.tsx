@@ -115,6 +115,15 @@ describe('Page conversation', () => {
     expect(await screen.findByText(/aucun message/i)).toBeInTheDocument()
   })
 
+  it("n'affiche pas de « Dernier message » quand la conversation n'en contient aucun (données de l'API incohérentes)", async () => {
+    // Cas réel des données de départ : la conversation 3 a un lastMessageTimestamp, mais aucun message.
+    mockApi({ messagesResponse: Promise.resolve([]) })
+    renderWithClient(<ConversationPage />)
+
+    await screen.findByText(/aucun message/i)
+    expect(screen.queryByText(/dernier message/i)).not.toBeInTheDocument()
+  })
+
   it('affiche une erreur claire et permet de réessayer', async () => {
     let attempts = 0
     mockedRequest.mockImplementation((path: string) => {
