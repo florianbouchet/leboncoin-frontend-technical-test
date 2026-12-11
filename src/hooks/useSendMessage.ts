@@ -1,0 +1,51 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import type { ChatMessage } from '../api/mappers'
+import { sendMessage, validateMessageBody } from '../api/messages'
+import { getLoggedUserId } from '../utils/getLoggedUserId'
+import { mutationKeys, queryKeys } from './queryKeys'
+
+let temporaryId = -1
+
+export function useSendMessage(conversationId: number) {
+  const authorId = getLoggedUserId()
+  const queryClient = useQueryClient()
+  const messagesKey = queryKeys.messages(conversationId)
+  const mutationKey = mutationKeys.sendMessage(conversationId)
+
+  return useMutation({
+    mutationKey,
+    mutationFn: (body: string) => sendMessage({ conversationId, authorId, body }),
+
+    onMutate: async (body) => {
+      // 1. Annuler les requêtes en cours : leur réponse (sans ce message) écraserait l'affichage.
+      await queryClient.cancelQueries({ queryKey: messagesKey })
+      // 2. Garder l'état précédent pour le retour arrière.
+      const previous = queryClient.getQueryData<ChatMessage[]>(messagesKey)
+      // 3. Afficher le message tout de suite, marqué « en cours ».
+      const optimistic: ChatMessage = {
+        id: temporaryId--,
+        conversationId,
+        authorId,
+        body: validateMessageBody(body),
+        sentAt: new Date(),
+        isMine: true,
+        pending: true,
+      }
+      queryClient.setQueryData<ChatMessage[]>(messagesKey, (old = []) => [...old, optimistic])
+      return { previous }
+    },
+
+    // Échec : on retire le message fantôme. Le texte reste disponible dans `variables` pour le réessayer.
+    onError: (_error, _body, context) => {
+      queryClient.setQueryData(messagesKey, context?.previous)
+    },
+
+    // Resynchroniser, seulement après le DERNIER envoi en cours
+    // (sinon le rechargement du premier effacerait l'affichage optimiste du second).
+    onSettled: () => {
+      if (queryClient.isMutating({ mutationKey }) === 1) {
+        return queryClient.invalidateQueries({ queryKey: messagesKey })
+      }
+    },
+  })
+}
