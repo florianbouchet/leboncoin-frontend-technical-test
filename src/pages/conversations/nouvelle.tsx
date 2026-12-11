@@ -53,6 +53,7 @@ export default function NewConversationPage(): ReactElement {
     <>
       <Head>
         <title>Nouvelle conversation - leboncoin</title>
+        <meta name="description" content="Démarrer une nouvelle conversation avec un autre compte." />
       </Head>
 
       <main className={styles.main}>

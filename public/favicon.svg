@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Bulle de discussion aux couleurs de l'appli (icône neutre, sans marque). -->
+  <path fill="#1d4ed8" d="M6 4h20a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H13l-6.5 5.2A1 1 0 0 1 5 28.4V24a4 4 0 0 1-3-3.9V8a4 4 0 0 1 4-4z"/>
+  <circle cx="10" cy="14" r="2" fill="#fff"/>
+  <circle cx="16" cy="14" r="2" fill="#fff"/>
+  <circle cx="22" cy="14" r="2" fill="#fff"/>
+</svg>

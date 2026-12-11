@@ -34,6 +34,14 @@ body {
   white-space: nowrap;
 }
 
+/* Mention de la démo, discrète, en bas des pages (hors conversation). */
+.site-footer {
+  padding: 2rem 1rem 1.5rem;
+  color: #595959;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
 /* Lien d'évitement : hors de l'écran, visible dès qu'il reçoit le focus au clavier. */
 .skip-link {
   position: absolute;

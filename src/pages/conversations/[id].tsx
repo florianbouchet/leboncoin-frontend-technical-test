@@ -17,6 +17,7 @@ export default function ConversationPage(): ReactElement {
     <>
       <Head>
         <title>Conversation - leboncoin</title>
+        <meta name="description" content="Une conversation : messages échangés et réponse." />
       </Head>
 
       <main className={styles.main}>

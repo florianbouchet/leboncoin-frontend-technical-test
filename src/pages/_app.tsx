@@ -1,5 +1,6 @@
 import type { AppProps } from 'next/app'
 import { useEffect, useState } from 'react'
+import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { HydrationBoundary, QueryClientProvider } from '@tanstack/react-query'
 import { AppHeader } from '../components/AppHeader/AppHeader'
@@ -27,6 +28,9 @@ export default function App({ Component, pageProps }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <HydrationBoundary state={pageProps.dehydratedState}>
+        <Head>
+          <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        </Head>
         {/* Invisible jusqu'au premier Tab : permet de sauter l'en-tête (WCAG 2.4.1). */}
         <a href={`#${CONTENT_ID}`} className="skip-link">
           Aller au contenu
@@ -35,6 +39,12 @@ export default function App({ Component, pageProps }: AppProps) {
         <div id={CONTENT_ID} tabIndex={-1} className="content">
           <Component {...pageProps} />
         </div>
+        {/* Pas sur la conversation : elle occupe tout l'écran, saisie collée en bas. */}
+        {router.pathname !== '/conversations/[id]' && (
+          <footer className="site-footer">
+            Démo personnelle réalisée dans le cadre d&apos;un test technique, non affiliée à leboncoin.
+          </footer>
+        )}
       </HydrationBoundary>
     </QueryClientProvider>
   )

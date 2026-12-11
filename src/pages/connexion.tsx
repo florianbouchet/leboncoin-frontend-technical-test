@@ -76,6 +76,7 @@ export default function LoginPage(): ReactElement {
     <>
       <Head>
         <title>Connexion - leboncoin</title>
+        <meta name="description" content="Connexion à la démo de messagerie : choisissez un compte de test." />
       </Head>
 
       <main className={styles.main}>
