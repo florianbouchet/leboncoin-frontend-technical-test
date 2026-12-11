@@ -8,14 +8,24 @@ import { LOGIN_PATH, logIn, parseUserId } from '../utils/session'
 import styles from '../styles/LoginPage.module.css'
 
 /**
- * Adresse de retour après connexion : uniquement un chemin interne.
+ * Adresse de retour après connexion : uniquement un chemin du même site.
  * Sans ce contrôle, /connexion?next=https://site-piege.com renverrait l'utilisateur ailleurs
  * juste après s'être connecté (redirection ouverte).
+ * L'adresse est analysée par le même analyseur que le navigateur, puis son origine comparée :
+ * une simple vérification de préfixe se laisse tromper (« /\t/site.com » devient « //site.com »).
+ * Le chemin obtenu est vérifié à son tour : la normalisation peut AUSSI produire « //site.com »
+ * (« /.//site.com » perd son « /. »), que le routeur lirait comme une adresse externe.
  */
 function safeNextPath(next: string | string[] | undefined): string {
-  if (typeof next !== 'string') return '/'
-  const isInternalPath = next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')
-  return isInternalPath && !next.startsWith(LOGIN_PATH) ? next : '/'
+  if (typeof next !== 'string' || !next.startsWith('/')) return '/'
+  try {
+    const url = new URL(next, window.location.origin)
+    if (url.origin !== window.location.origin) return '/'
+    if (/^\/[/\\]/.test(url.pathname) || url.pathname.startsWith(LOGIN_PATH)) return '/'
+    return `${url.pathname}${url.search}${url.hash}`
+  } catch {
+    return '/'
+  }
 }
 
 export default function LoginPage(): ReactElement {
