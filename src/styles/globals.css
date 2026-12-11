@@ -14,3 +14,14 @@ a {
 * {
   box-sizing: border-box;
 }
+
+body {
+  background: #fafafa;
+  color: #1a1a1a;
+}
+
+/* Focus visible au clavier sur tout élément interactif (liens des cartes, boutons). */
+:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}

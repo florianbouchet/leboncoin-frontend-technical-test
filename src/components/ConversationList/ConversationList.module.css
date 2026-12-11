@@ -1,0 +1,84 @@
+/* Mobile d'abord : une colonne de cartes pleine largeur, comme sur le croquis mobile. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid #e6e6e6;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.card:hover {
+  border-color: #c8c8c8;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 10%);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+/* Un pseudo très long (ex. numéro de téléphone) est coupé proprement au lieu de déborder. */
+.name {
+  overflow: hidden;
+  font-size: 1.0625rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date {
+  color: #666;
+  font-size: 0.875rem;
+}
+
+.state {
+  padding: 2rem 1rem;
+  color: #444;
+  text-align: center;
+}
+
+.retry {
+  margin-top: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid #1d4ed8;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d4ed8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.retry:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+@media (min-width: 768px) {
+  .list {
+    gap: 1rem;
+  }
+
+  .card {
+    padding: 1.25rem 1.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
