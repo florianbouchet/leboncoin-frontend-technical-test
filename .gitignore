@@ -39,3 +39,8 @@ yarn-error.log*
 
 # tsc (compilation incrémentale du tsconfig)
 *.tsbuildinfo
+
+# Playwright
+/playwright-report/
+/test-results/
+/blob-report/
