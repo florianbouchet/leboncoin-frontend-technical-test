@@ -92,6 +92,53 @@ describe('Page conversation', () => {
     expect(items[5]).toHaveTextContent(/^Elodie/)
   })
 
+  // Heures de Paris (été, UTC+2) : 10 → 09:04, 11 → 09:05 (même série), 12 → 10:53, 13 → 11:04.
+  it("affiche l'heure sous le dernier message de chaque série", async () => {
+    mockApi()
+    renderWithClient(<ConversationPage />)
+
+    await screen.findByText('Parfait, à demain !')
+    const visibleTime = (item: HTMLElement) => item.querySelector('time')?.textContent ?? null
+    const items = screen.getAllByRole('listitem')
+
+    expect(visibleTime(items[1])).toBeNull()
+    expect(visibleTime(items[2])).toBe('09:05')
+    expect(visibleTime(items[4])).toBe('10:53')
+    expect(visibleTime(items[5])).toBe('11:04')
+  })
+
+  it("commence une nouvelle série après 5 minutes sans message (prénom et heure de nouveau affichés)", async () => {
+    mockApi({
+      messagesResponse: Promise.resolve([
+        { id: 20, conversationId: 3, authorId: 4, timestamp: 1620284667, body: 'Premier' }, // 09:04
+        { id: 21, conversationId: 3, authorId: 4, timestamp: 1620285627, body: 'Seize minutes plus tard' }, // 09:20
+      ]),
+    })
+    renderWithClient(<ConversationPage />)
+
+    await screen.findByText('Seize minutes plus tard')
+    const [, first, second] = screen.getAllByRole('listitem')
+
+    expect(first).toHaveTextContent(/^Elodie/)
+    expect(first.querySelector('time')).toHaveTextContent('09:04')
+    expect(second).toHaveTextContent(/^Elodie/)
+    expect(second.querySelector('time')).toHaveTextContent('09:20')
+  })
+
+  it("annonce l'heure de chaque message aux lecteurs d'écran, même au milieu d'une série", async () => {
+    mockApi()
+    renderWithClient(<ConversationPage />)
+
+    await screen.findByText('Parfait, à demain !')
+    const items = screen.getAllByRole('listitem')
+
+    // Le message 10 n'affiche pas d'heure, mais la lit (texte invisible).
+    expect(items[1]).toHaveTextContent('09:04')
+    expect(items[4]).toHaveTextContent(/^Vous, 10:53/)
+    // L'heure affichée n'est pas lue une deuxième fois.
+    expect(items[2].querySelector('time')).toHaveAttribute('aria-hidden', 'true')
+  })
+
   it('place les messages dans une zone annoncée aux lecteurs d\'écran et défile jusqu\'au dernier', async () => {
     mockApi()
     renderWithClient(<ConversationPage />)
