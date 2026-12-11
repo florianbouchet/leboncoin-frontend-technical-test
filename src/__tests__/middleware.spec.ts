@@ -30,8 +30,11 @@ describe('middleware de session', () => {
     expect(location(call('/conversations/3', '1'))).toBeNull()
   })
 
-  it("renvoie à l'accueil un utilisateur déjà connecté qui ouvre la page de connexion", () => {
-    expect(location(call('/connexion', '1'))).toBe('http://localhost:3000/')
+  // Pas de redirection serveur depuis /connexion : si le serveur et le navigateur ne voyaient pas la même
+  // session, les deux règles se renverraient la page sans fin (/ ↔ /connexion). C'est la page de connexion,
+  // côté navigateur, qui renvoie un compte déjà connecté vers l'accueil.
+  it('laisse passer la page de connexion même avec une session (aucune boucle possible)', () => {
+    expect(location(call('/connexion', '1'))).toBeNull()
   })
 
   it('traite un cookie invalide comme une absence de session', () => {

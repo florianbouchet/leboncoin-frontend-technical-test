@@ -105,6 +105,14 @@ describe('Page de connexion', () => {
     expect(getLoggedUserId()).toBeNull()
   })
 
+  it('renvoie un compte déjà connecté vers la page demandée, sans appeler le serveur', async () => {
+    mockQuery = { next: '/conversations/3' }
+    renderWithClient(<LoginPage />, { userId: 1 })
+
+    await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/conversations/3'))
+    expect(mockedRequest).not.toHaveBeenCalled()
+  })
+
   it("indique qu'aucun compte ne correspond", async () => {
     const { field, submit } = renderLogin()
 
