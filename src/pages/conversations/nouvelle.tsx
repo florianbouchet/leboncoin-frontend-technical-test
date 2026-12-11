@@ -5,6 +5,7 @@ import { useRouter } from 'next/router'
 import { ApiError } from '../../api/errors'
 import type { PublicUser } from '../../api/mappers'
 import { Avatar } from '../../components/Avatar/Avatar'
+import { ConnectionBanner } from '../../components/ConnectionBanner/ConnectionBanner'
 import { CardListSkeleton, LoadingStatus } from '../../components/Skeleton/Skeleton'
 import { useConversations } from '../../hooks/useConversations'
 import { useCreateConversation } from '../../hooks/useCreateConversation'
@@ -67,6 +68,8 @@ export default function NewConversationPage(): ReactElement {
             {error}
           </p>
         )}
+
+        <ConnectionBanner failing={users.isError && users.data !== undefined} onRetry={() => users.refetch()} />
 
         {users.isPending ? (
           <LoadingStatus label="Chargement des comptes…">

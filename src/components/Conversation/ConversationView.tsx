@@ -6,6 +6,7 @@ import { useConversations } from '../../hooks/useConversations'
 import { useFailedMessages } from '../../hooks/useFailedMessages'
 import { useMessages } from '../../hooks/useMessages'
 import { formatLastMessageDate } from '../../utils/formatLastMessageDate'
+import { ConnectionBanner } from '../ConnectionBanner/ConnectionBanner'
 import { ConversationHeaderSkeleton, LoadingStatus, MessagesSkeleton } from '../Skeleton/Skeleton'
 import { MessageComposer } from './MessageComposer'
 import { MessageList } from './MessageList'
@@ -93,11 +94,7 @@ export function ConversationView({ conversationId }: ConversationViewProps): Rea
 
       <div className={styles.body}>
         {/* Les messages déjà chargés restent affichés même si un rechargement échoue. */}
-        {messages.isError && messages.data && (
-          <p role="status" className={styles.offline}>
-            Connexion au serveur perdue. Nouvel essai automatique…
-          </p>
-        )}
+        <ConnectionBanner failing={messages.isError && messages.data !== undefined} onRetry={() => messages.refetch()} />
         {messages.isPending ? (
           <LoadingStatus label="Chargement des messages…">
             <MessagesSkeleton />
