@@ -6,9 +6,30 @@
   padding: 1rem;
 }
 
-.title {
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
   margin: 0.5rem 0 1rem;
+}
+
+.title {
+  margin: 0;
   font-size: 1.5rem;
+}
+
+.newConversation {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: #1d4ed8;
+  color: #fff;
+  font-weight: 600;
+}
+
+.newConversation:hover {
+  background: #1e40af;
 }
 
 @media (min-width: 768px) {

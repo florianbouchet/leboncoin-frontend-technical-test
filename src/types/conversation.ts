@@ -4,5 +4,6 @@ export interface Conversation {
   recipientNickname: string
   senderId: number
   senderNickname: string,
-  lastMessageTimestamp: number,
+  /** null si la conversation ne contient aucun message (calculé par l'API, voir src/server/middleware). */
+  lastMessageTimestamp: number | null,
 }
