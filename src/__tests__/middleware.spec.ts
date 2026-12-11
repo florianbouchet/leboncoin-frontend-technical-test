@@ -35,7 +35,11 @@ describe('middleware de session', () => {
   })
 
   it('traite un cookie invalide comme une absence de session', () => {
-    expect(location(call('/', 'abc'))).toBe('http://localhost:3000/connexion?next=%2F')
+    expect(location(call('/conversations/3', 'abc'))).toBe('http://localhost:3000/connexion?next=%2Fconversations%2F3')
+  })
+
+  it("n'ajoute pas d'adresse de retour pour l'accueil, la destination par défaut", () => {
+    expect(location(call('/'))).toBe('http://localhost:3000/connexion')
   })
 })
 

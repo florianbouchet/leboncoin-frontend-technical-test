@@ -1,5 +1,5 @@
 import { getLoggedUserId } from '../getLoggedUserId'
-import { logIn, logOut, parseUserId, SESSION_COOKIE } from '../session'
+import { loginUrl, logIn, logOut, parseUserId, SESSION_COOKIE } from '../session'
 
 afterEach(() => {
   logOut()
@@ -13,6 +13,16 @@ describe('parseUserId', () => {
 
   it.each(['', 'abc', '0', '-1', '1.5', '2abc', undefined])('refuse « %s »', (value) => {
     expect(parseUserId(value)).toBeNull()
+  })
+})
+
+describe('loginUrl', () => {
+  it('garde la page demandée pour y revenir après la connexion', () => {
+    expect(loginUrl('/conversations/3')).toBe('/connexion?next=%2Fconversations%2F3')
+  })
+
+  it("n'ajoute rien pour l'accueil, destination par défaut", () => {
+    expect(loginUrl('/')).toBe('/connexion')
   })
 })
 
