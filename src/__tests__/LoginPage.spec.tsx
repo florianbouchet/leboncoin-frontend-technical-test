@@ -61,7 +61,19 @@ describe('Page de connexion', () => {
     await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/conversations/3'))
   })
 
-  it.each(['https://exemple.com', '//exemple.com', 'javascript:alert(1)'])(
+  // Les deux derniers trompent une simple vérification de préfixe : le navigateur retire
+  // tabulations et retours à la ligne des URL, « /\t/exemple.com » devient « //exemple.com ».
+  // Les deux suivants passent la comparaison d'origine, mais le chemin normalisé devient « //exemple.com ».
+  it.each([
+    'https://exemple.com',
+    '//exemple.com',
+    'javascript:alert(1)',
+    '/\\exemple.com',
+    '/\t/exemple.com',
+    '/\n/exemple.com',
+    '/.//exemple.com',
+    '/./\\exemple.com',
+  ])(
     "ignore une adresse de retour externe (%s) et renvoie à l'accueil",
     async (next) => {
       mockQuery = { next }
