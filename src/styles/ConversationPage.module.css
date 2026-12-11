@@ -1,10 +1,10 @@
-/* Hauteur de l'écran : en-tête en haut, messages qui défilent (et bientôt la saisie en bas). */
+/* Reste de l'écran sous le bandeau de session : en-tête en haut, messages qui défilent, saisie en bas. */
 .main {
   display: flex;
   flex-direction: column;
   width: 100%;
   max-width: 40rem;
-  height: 100dvh;
+  height: calc(100dvh - var(--app-header-height));
   margin: 0 auto;
   background: #fff;
 }

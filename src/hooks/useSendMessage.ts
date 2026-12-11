@@ -1,13 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ChatMessage } from '../api/mappers'
 import { sendMessage, validateMessageBody } from '../api/messages'
-import { getLoggedUserId } from '../utils/getLoggedUserId'
+import { useLoggedUserId } from './useLoggedUserId'
 import { mutationKeys, queryKeys } from './queryKeys'
 
 let temporaryId = -1
 
 export function useSendMessage(conversationId: number) {
-  const authorId = getLoggedUserId()
+  // Toujours défini ici : le middleware n'ouvre la conversation qu'à un compte connecté.
+  const authorId = useLoggedUserId() ?? 0
   const queryClient = useQueryClient()
   const messagesKey = queryKeys.messages(conversationId)
   const mutationKey = mutationKeys.sendMessage(conversationId)
