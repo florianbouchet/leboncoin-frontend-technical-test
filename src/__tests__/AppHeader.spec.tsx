@@ -43,10 +43,14 @@ describe('En-tête de session', () => {
     expect(mockReplace).toHaveBeenCalledWith('/connexion')
   })
 
-  it("n'affiche rien si personne n'est connecté", () => {
+  // Le serveur ne connaît pas la session (rendu statique) : le bandeau apparaît après l'hydratation.
+  // Sans place réservée, il pousserait toute la page vers le bas (décalage mesuré par Lighthouse).
+  it("réserve la place du bandeau, vide, tant qu'aucune session n'est lue (aucun décalage de la page)", () => {
     const { container } = renderWithClient(<AppHeader />, { userId: null })
 
-    expect(container).toBeEmptyDOMElement()
+    expect(container.firstElementChild).toHaveAttribute('aria-hidden', 'true')
+    expect(container.firstElementChild).toBeEmptyDOMElement()
+    expect(container.firstElementChild).toHaveClass('header')
   })
 
   it('renvoie vers la connexion si la session a disparu (page déjà chargée, cookie supprimé)', () => {
