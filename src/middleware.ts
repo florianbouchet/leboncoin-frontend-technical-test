@@ -14,9 +14,9 @@ export function middleware(request: NextRequest): NextResponse {
     return NextResponse.redirect(new URL(loginUrl(`${pathname}${search}`), request.url))
   }
 
-  if (userId !== null && onLoginPage) {
-    return NextResponse.redirect(new URL('/', request.url))
-  }
+  // Pas de redirection d'un compte déjà connecté depuis /connexion : c'est la page qui le fait, côté
+  // navigateur. Si le serveur et le navigateur ne voyaient pas la même session, deux règles opposées
+  // se renverraient la page sans fin (constaté pendant un audit Lighthouse).
 
   return NextResponse.next()
 }

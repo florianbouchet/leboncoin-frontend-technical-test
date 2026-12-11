@@ -1,9 +1,10 @@
-import { useState, type FormEvent, type ReactElement } from 'react'
+import { useEffect, useState, type FormEvent, type ReactElement } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useQueryClient } from '@tanstack/react-query'
 import { ApiError } from '../api/errors'
 import { getUser } from '../api/users'
+import { getLoggedUserId } from '../utils/getLoggedUserId'
 import { LOGIN_PATH, logIn, parseUserId } from '../utils/session'
 import styles from '../styles/LoginPage.module.css'
 
@@ -34,6 +35,13 @@ export default function LoginPage(): ReactElement {
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
+
+  // Déjà connecté (vu par le navigateur) : direction la page demandée, sans repasser par le formulaire.
+  useEffect(() => {
+    if (router.isReady && getLoggedUserId() !== null) {
+      void router.replace(safeNextPath(router.query.next))
+    }
+  }, [router])
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
