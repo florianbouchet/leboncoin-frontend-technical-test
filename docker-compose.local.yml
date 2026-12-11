@@ -1,0 +1,37 @@
+# Lancement local avec Docker :
+#   docker compose -f docker-compose.local.yml up --build
+# Appli : http://localhost:3000 — API : http://localhost:3005
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Le navigateur appelle l'API directement sur le port publié.
+        NEXT_PUBLIC_API_URL: http://localhost:3005
+    image: lbc-test:local
+    command: ["npx", "next", "start", "-H", "0.0.0.0", "-p", "3000"]
+    environment:
+      # Rendu côté serveur : nom du service sur le réseau Docker.
+      API_INTERNAL_URL: http://api:3005
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+  api:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3005
+    image: lbc-test:local
+    command:
+      - sh
+      - -c
+      - >-
+        cp /app/db.seed.json src/server/db.json &&
+        node_modules/.bin/json-server --watch src/server/db.json
+        --routes src/server/routes.json
+        --middlewares src/server/middleware/conversations.js
+        --host 0.0.0.0 --port 3005
+    ports:
+      - "3005:3005"
