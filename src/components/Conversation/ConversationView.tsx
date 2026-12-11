@@ -6,6 +6,7 @@ import { useConversations } from '../../hooks/useConversations'
 import { useFailedMessages } from '../../hooks/useFailedMessages'
 import { useMessages } from '../../hooks/useMessages'
 import { formatLastMessageDate } from '../../utils/formatLastMessageDate'
+import { ConversationHeaderSkeleton, LoadingStatus, MessagesSkeleton } from '../Skeleton/Skeleton'
 import { MessageComposer } from './MessageComposer'
 import { MessageList } from './MessageList'
 import styles from './Conversation.module.css'
@@ -31,9 +32,10 @@ export function ConversationView({ conversationId }: ConversationViewProps): Rea
 
   if (conversationId !== null && conversations.isPending) {
     return (
-      <p role="status" className={styles.state}>
-        Chargement de la conversation…
-      </p>
+      <LoadingStatus label="Chargement de la conversation…">
+        <ConversationHeaderSkeleton />
+        <MessagesSkeleton />
+      </LoadingStatus>
     )
   }
 
@@ -97,9 +99,9 @@ export function ConversationView({ conversationId }: ConversationViewProps): Rea
           </p>
         )}
         {messages.isPending ? (
-          <p role="status" className={styles.state}>
-            Chargement des messages…
-          </p>
+          <LoadingStatus label="Chargement des messages…">
+            <MessagesSkeleton />
+          </LoadingStatus>
         ) : messages.isError && !messages.data ? (
           <div role="alert" className={styles.state}>
             <p>Impossible de charger les messages. {errorMessage(messages.error)}</p>

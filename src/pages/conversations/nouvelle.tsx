@@ -5,6 +5,7 @@ import { useRouter } from 'next/router'
 import { ApiError } from '../../api/errors'
 import type { PublicUser } from '../../api/mappers'
 import { Avatar } from '../../components/Avatar/Avatar'
+import { CardListSkeleton, LoadingStatus } from '../../components/Skeleton/Skeleton'
 import { useConversations } from '../../hooks/useConversations'
 import { useCreateConversation } from '../../hooks/useCreateConversation'
 import { useLoggedUserId } from '../../hooks/useLoggedUserId'
@@ -68,9 +69,9 @@ export default function NewConversationPage(): ReactElement {
         )}
 
         {users.isPending ? (
-          <p role="status" className={listStyles.state}>
-            Chargement des comptes…
-          </p>
+          <LoadingStatus label="Chargement des comptes…">
+            <CardListSkeleton />
+          </LoadingStatus>
         ) : users.isError && !users.data ? (
           <div role="alert" className={listStyles.state}>
             <p>Impossible de charger les comptes. {errorMessage(users.error)}</p>

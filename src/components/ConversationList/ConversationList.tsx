@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react'
 import { ApiError } from '../../api/errors'
 import { useConversations } from '../../hooks/useConversations'
+import { CardListSkeleton, LoadingStatus } from '../Skeleton/Skeleton'
 import { ConversationItem } from './ConversationItem'
 import styles from './ConversationList.module.css'
 
@@ -9,9 +10,9 @@ export function ConversationList(): ReactElement {
 
   if (isPending) {
     return (
-      <p role="status" className={styles.state}>
-        Chargement des conversations…
-      </p>
+      <LoadingStatus label="Chargement des conversations…">
+        <CardListSkeleton />
+      </LoadingStatus>
     )
   }
 

@@ -2,6 +2,7 @@ import type { ReactElement } from 'react'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { ConversationView } from '../../components/Conversation/ConversationView'
+import { ConversationHeaderSkeleton, LoadingStatus, MessagesSkeleton } from '../../components/Skeleton/Skeleton'
 import styles from '../../styles/ConversationPage.module.css'
 
 /** « 12 » → 12 ; « abc », « 1.5 », « -3 » ou absent → null (conversation introuvable). */
@@ -23,9 +24,10 @@ export default function ConversationPage(): ReactElement {
         {router.isReady ? (
           <ConversationView conversationId={parseConversationId(router.query.id)} />
         ) : (
-          <p role="status" className={styles.loading}>
-            Chargement de la conversation…
-          </p>
+          <LoadingStatus label="Chargement de la conversation…">
+            <ConversationHeaderSkeleton />
+            <MessagesSkeleton />
+          </LoadingStatus>
         )}
       </main>
     </>
