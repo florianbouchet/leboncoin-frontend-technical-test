@@ -1,0 +1,24 @@
+/* Hauteur de l'écran : en-tête en haut, messages qui défilent (et bientôt la saisie en bas). */
+.main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 40rem;
+  height: 100dvh;
+  margin: 0 auto;
+  background: #fff;
+}
+
+.loading {
+  padding: 2rem 1rem;
+  color: #444;
+  text-align: center;
+}
+
+@media (min-width: 768px) {
+  .main {
+    max-width: 48rem;
+    padding: 1.5rem 1rem 0;
+    background: transparent;
+  }
+}

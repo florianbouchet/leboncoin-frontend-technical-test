@@ -1,0 +1,109 @@
+import type { ReactElement } from 'react'
+import Head from 'next/head'
+import Link from 'next/link'
+import { ApiError } from '../../api/errors'
+import { useConversations } from '../../hooks/useConversations'
+import { useMessages } from '../../hooks/useMessages'
+import { formatLastMessageDate } from '../../utils/formatLastMessageDate'
+import { MessageList } from './MessageList'
+import styles from './Conversation.module.css'
+
+interface ConversationViewProps {
+  /** null si l'id de l'URL n'est pas un nombre. */
+  conversationId: number | null
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof ApiError ? error.message : 'Une erreur inattendue est survenue.'
+}
+
+export function ConversationView({ conversationId }: ConversationViewProps): ReactElement {
+  // Pas de route fiable pour UNE conversation (/conversation/:id renvoie toujours []) :
+  // on la retrouve dans la liste, déjà en cache si l'on vient de la page d'accueil.
+  const conversations = useConversations()
+  const conversation = conversations.data?.find(({ id }) => id === conversationId)
+
+  // Les messages ne sont demandés qu'une fois la conversation reconnue comme mienne.
+  const messages = useMessages(conversationId ?? 0, { enabled: conversation !== undefined })
+
+  if (conversationId !== null && conversations.isPending) {
+    return (
+      <p role="status" className={styles.state}>
+        Chargement de la conversation…
+      </p>
+    )
+  }
+
+  if (conversationId !== null && conversations.isError) {
+    return (
+      <div role="alert" className={styles.state}>
+        <p>Impossible de charger la conversation. {errorMessage(conversations.error)}</p>
+        <button
+          type="button"
+          className={styles.retry}
+          onClick={() => conversations.refetch()}
+          disabled={conversations.isFetching}
+        >
+          {conversations.isFetching ? 'Nouvel essai…' : 'Réessayer'}
+        </button>
+      </div>
+    )
+  }
+
+  if (!conversation) {
+    return (
+      <div className={styles.state}>
+        <p>Conversation introuvable.</p>
+        <Link href="/" className={styles.backLink}>
+          Retour aux conversations
+        </Link>
+      </div>
+    )
+  }
+
+  // Le dernier message chargé fait foi ; à défaut, la date fournie par la liste.
+  const lastMessageAt = messages.data?.at(-1)?.sentAt ?? conversation.lastMessageAt
+  const { nickname } = conversation.otherUser
+
+  return (
+    <>
+      <Head>
+        <title>{`${nickname} - Messages - leboncoin`}</title>
+      </Head>
+
+      <header className={styles.header}>
+        <Link href="/" className={styles.back} aria-label="Retour aux conversations">
+          <span aria-hidden="true">←</span>
+        </Link>
+        <h1 className={styles.title}>{`${nickname} - Vous`}</h1>
+        {lastMessageAt && (
+          <time className={styles.lastMessage} dateTime={lastMessageAt.toISOString()}>
+            {`Dernier message ${formatLastMessageDate(lastMessageAt)}`}
+          </time>
+        )}
+      </header>
+
+      {messages.isPending ? (
+        <p role="status" className={styles.state}>
+          Chargement des messages…
+        </p>
+      ) : messages.isError ? (
+        <div role="alert" className={styles.state}>
+          <p>Impossible de charger les messages. {errorMessage(messages.error)}</p>
+          <button
+            type="button"
+            className={styles.retry}
+            onClick={() => messages.refetch()}
+            disabled={messages.isFetching}
+          >
+            {messages.isFetching ? 'Nouvel essai…' : 'Réessayer'}
+          </button>
+        </div>
+      ) : messages.data.length === 0 ? (
+        <p className={styles.state}>Aucun message pour le moment.</p>
+      ) : (
+        <MessageList messages={messages.data} otherNickname={nickname} />
+      )}
+    </>
+  )
+}
