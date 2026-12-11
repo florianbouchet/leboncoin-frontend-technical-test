@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import ConversationPage from '../pages/conversations/[id]'
 import { request } from '../api/client'
 import { ApiError } from '../api/errors'
@@ -140,16 +140,65 @@ describe('Envoi de message', () => {
     expect(within(bubble).getByText(/envoi en cours/i)).toBeInTheDocument()
   })
 
-  it('en cas d\'échec : retire le message, remet le texte dans le champ et explique l\'erreur', async () => {
+  // Bonus 2 : un message dont l'envoi échoue reste affiché, marqué « Non envoyé », avec Réessayer / Supprimer.
+  const failedBubble = async () => (await screen.findByRole('alert')).closest('li') as HTMLElement
+
+  it("en cas d'échec : garde le message, marqué « Non envoyé » avec la raison, et libère le champ", async () => {
     postResponse = () => Promise.reject(new ApiError('network', 'Le serveur ne répond pas.'))
     const { field, sendButton } = await renderConversation()
 
     type(field, 'Message important')
     fireEvent.click(sendButton)
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(/non envoyé.*Le serveur ne répond pas\./i)
-    await waitFor(() => expect(field).toHaveValue('Message important'))
-    expect(screen.queryByText('Message important', { selector: 'p' })).not.toBeInTheDocument()
+    const bubble = await failedBubble()
+    expect(bubble).toHaveTextContent('Message important')
+    expect(within(bubble).getByRole('alert')).toHaveTextContent(/non envoyé.*Le serveur ne répond pas\./i)
+    expect(within(bubble).getByRole('button', { name: /réessayer/i })).toBeInTheDocument()
+    expect(within(bubble).getByRole('button', { name: /supprimer/i })).toBeInTheDocument()
+    // Le champ reste libre pour écrire la suite.
+    expect(field).toHaveValue('')
+  })
+
+  it('« Réessayer » renvoie le même message, qui devient un message normal', async () => {
+    postResponse = () => Promise.reject(new ApiError('network', 'Le serveur ne répond pas.'))
+    const { field, sendButton } = await renderConversation()
+    type(field, 'Message important')
+    fireEvent.click(sendButton)
+    const bubble = await failedBubble()
+
+    postResponse = null
+    fireEvent.click(within(bubble).getByRole('button', { name: /réessayer/i }))
+
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+    expect(postCalls()).toHaveLength(2)
+    expect(postCalls()[1][1]?.body).toMatchObject({ body: 'Message important' })
+    expect(await screen.findAllByText('Message important')).toHaveLength(1)
+  })
+
+  it('« Supprimer » retire le message non envoyé, sans rien envoyer', async () => {
+    postResponse = () => Promise.reject(new ApiError('network', 'Le serveur ne répond pas.'))
+    const { field, sendButton } = await renderConversation()
+    type(field, 'Message important')
+    fireEvent.click(sendButton)
+    const bubble = await failedBubble()
+
+    fireEvent.click(within(bubble).getByRole('button', { name: /supprimer/i }))
+
+    await waitFor(() => expect(screen.queryByText('Message important')).not.toBeInTheDocument())
+    expect(postCalls()).toHaveLength(1)
+  })
+
+  it('garde le message non envoyé quand les messages se rechargent (interrogation régulière)', async () => {
+    postResponse = () => Promise.reject(new ApiError('network', 'Le serveur ne répond pas.'))
+    const { field, sendButton, queryClient } = await renderConversation()
+    type(field, 'Message important')
+    fireEvent.click(sendButton)
+    await failedBubble()
+
+    await act(() => queryClient.invalidateQueries({ queryKey: ['messages', 3] }))
+
+    expect(screen.getByText('Message important')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent(/non envoyé/i)
   })
 
   it("signale l'échec tout de suite, même si le serveur ne répond plus du tout ensuite", async () => {
@@ -164,7 +213,6 @@ describe('Envoi de message', () => {
     fireEvent.click(sendButton)
 
     expect(await screen.findByText(/non envoyé/i)).toBeInTheDocument()
-    expect(field).toHaveValue('Message important')
   })
 
   it('garde les messages déjà affichés si le serveur tombe', async () => {

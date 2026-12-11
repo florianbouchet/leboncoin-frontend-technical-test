@@ -2,6 +2,7 @@ import { fireEvent, screen } from '@testing-library/react'
 import { AppHeader } from '../components/AppHeader/AppHeader'
 import { request } from '../api/client'
 import { getLoggedUserId } from '../utils/getLoggedUserId'
+import { getNetworkSimulation, setNetworkSimulation } from '../api/networkSimulation'
 import { renderWithClient } from '../test/renderWithClient'
 
 const mockReplace = jest.fn()
@@ -11,6 +12,10 @@ jest.mock('next/router', () => ({
 
 jest.mock('../api/client')
 const mockedRequest = jest.mocked(request)
+
+afterEach(() => {
+  setNetworkSimulation('normal')
+})
 
 beforeEach(() => {
   mockReplace.mockReset()
@@ -22,7 +27,8 @@ describe('En-tête de session', () => {
   it('affiche le compte connecté', async () => {
     renderWithClient(<AppHeader />)
 
-    expect(await screen.findByText(/connecté en tant que/i)).toHaveTextContent('Connecté en tant que Thibaut')
+    // Toute la ligne : le préfixe est dans son propre élément (masqué visuellement sur mobile).
+    expect((await screen.findByText(/connecté en tant que/i)).closest('p')).toHaveTextContent('Connecté en tant que Thibaut')
     expect(mockedRequest).toHaveBeenCalledWith('/user/1', expect.anything())
   })
 
@@ -47,5 +53,21 @@ describe('En-tête de session', () => {
     renderWithClient(<AppHeader />, { userId: null })
 
     expect(mockReplace).toHaveBeenCalledWith('/connexion?next=%2Fconversations%2F3')
+  })
+
+  it('propose de simuler une panne réseau, et signale quand elle est active', async () => {
+    renderWithClient(<AppHeader />)
+
+    const select = screen.getByRole('combobox', { name: /réseau/i })
+    expect(select).toHaveValue('normal')
+    expect(screen.queryByText(/panne simulée/i)).not.toBeInTheDocument()
+
+    fireEvent.change(select, { target: { value: 'unreachable' } })
+
+    expect(getNetworkSimulation()).toBe('unreachable')
+    expect(screen.getByRole('status')).toHaveTextContent(/panne simulée/i)
+    expect(
+      Array.from((select as HTMLSelectElement).options).map((option) => option.value),
+    ).toEqual(['normal', 'unreachable', 'server-error', 'slow'])
   })
 })
