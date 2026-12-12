@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query'
 import { ApiError } from '../api/errors'
+import { deserializeDates, serializeDates } from './serializeDates'
 
 const MAX_RETRIES = 2
 
@@ -17,6 +18,9 @@ export function makeQueryClient(): QueryClient {
         // Jamais de nouvelle tentative automatique : risque de message envoyé deux fois.
         retry: false,
       },
+      // Données reçues du rendu serveur : dates reconstruites (voir serializeDates).
+      dehydrate: { serializeData: serializeDates },
+      hydrate: { deserializeData: deserializeDates },
     },
   })
 }

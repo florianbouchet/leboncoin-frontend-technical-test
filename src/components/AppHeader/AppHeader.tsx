@@ -39,7 +39,7 @@ export function AppHeader(): ReactElement {
     }
   }, [userId, router])
 
-  // Session pas encore lue (rendu serveur, hydratation) : place réservée, vide, pour que la page
+  // Session pas encore lue (page sans rendu serveur des données) : place réservée, vide, pour que la page
   // ne soit pas poussée vers le bas à l'apparition du bandeau (décalage de mise en page, CLS).
   if (userId === null) return <div className={styles.header} aria-hidden="true" />
 

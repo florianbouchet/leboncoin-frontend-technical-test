@@ -4,6 +4,7 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { HydrationBoundary, QueryClientProvider } from '@tanstack/react-query'
 import { AppHeader } from '../components/AppHeader/AppHeader'
+import { InitialUserIdContext } from '../hooks/useLoggedUserId'
 import { makeQueryClient } from '../lib/queryClient'
 import { CONTENT_ID, focusPageTitle } from '../utils/focusPageTitle'
 import { LOGIN_PATH } from '../utils/session'
@@ -27,6 +28,8 @@ export default function App({ Component, pageProps }: AppProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
+      {/* Données et compte préchargés par getServerSideProps (pages liste et conversation). */}
+      <InitialUserIdContext.Provider value={pageProps.initialUserId ?? null}>
       <HydrationBoundary state={pageProps.dehydratedState}>
         <Head>
           <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -46,6 +49,7 @@ export default function App({ Component, pageProps }: AppProps) {
           </footer>
         )}
       </HydrationBoundary>
+      </InitialUserIdContext.Provider>
     </QueryClientProvider>
   )
 }
