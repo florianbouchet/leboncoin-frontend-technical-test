@@ -102,3 +102,20 @@ test('clavier : lien d’évitement au premier Tab, focus sur le titre après un
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1, name: 'Jeremie - Vous' })).toBeFocused()
 })
+
+test('rendu serveur : sans JavaScript, la liste et les messages sont déjà dans la page reçue', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  await context.addCookies([{ name: 'lbc_user_id', value: '1', url: baseURL! }])
+  const page = await context.newPage()
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Jeremie/ })).toBeVisible()
+  await expect(page.getByText(/Chargement/)).toHaveCount(0)
+
+  await page.goto('/conversations/1')
+  await expect(page.getByRole('heading', { level: 1, name: 'Jeremie - Vous' })).toBeVisible()
+  await expect(page.getByText("Bonjour c'est le troisième message de la première conversation")).toBeVisible()
+
+  await context.close()
+})
