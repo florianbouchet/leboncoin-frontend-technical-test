@@ -37,15 +37,15 @@ paths:
             type: array
             items:
               $ref: "#/definitions/Conversation"
-        "404":
-          description: No conversations found
         "503":
           description: Unavailable
     post:
       tags:
         - conversations
       summary: Create a new Conversation
-      description: ""
+      description: >-
+        Creates a conversation between the user and the recipient. If a conversation already exists
+        between them (in either direction), it is returned instead of creating a duplicate.
       operationId: addConversation
       consumes:
         - application/json
@@ -66,24 +66,35 @@ paths:
             properties:
               recipientId:
                 type: integer
+            required:
+              - recipientId
       responses:
         "200":
-          description: Success
+          description: A conversation already exists between the two users; it is returned
           schema:
-            type: object
-            properties:
-              id:
-                type: integer
+            $ref: "#/definitions/Conversation"
+        "201":
+          description: Conversation created
+          schema:
+            $ref: "#/definitions/Conversation"
         "400":
-          description: Invalid input
+          description: Invalid user or recipient id, or recipient is the user
+          schema:
+            $ref: "#/definitions/Error"
+        "404":
+          description: Unknown user or recipient
+          schema:
+            $ref: "#/definitions/Error"
         "503":
           description: Unavailable
   "/conversation/{conversationId}":
     delete:
       tags:
         - conversations
-      summary: Delete one conversation
-      description: ""
+      summary: Delete one conversation (not working)
+      description: >-
+        Not working: the route is rewritten to a query filter (/conversations?id=…), which json-server
+        cannot delete, so it always answers 404. Not used by the front.
       operationId: deleteConversationById
       produces:
         - application/json
@@ -94,10 +105,8 @@ paths:
           required: true
           type: string
       responses:
-        "200":
-          description: Success
-        "503":
-          description: Unavailable
+        "404":
+          description: Always (see description)
   "/messages/{conversationId}":
     get:
       tags:
@@ -120,15 +129,15 @@ paths:
             type: array
             items:
               $ref: "#/definitions/Message"
-        "404":
-          description: No messages found
         "503":
           description: Unavailable
     post:
       tags:
         - messages
       summary: Create a new message in conversation
-      description: ""
+      description: >-
+        The path id is not copied into the message: the body must carry conversationId and authorId,
+        otherwise the message is saved without them and never appears in any conversation.
       operationId: addMessageInConversation
       consumes:
         - application/json
@@ -146,28 +155,35 @@ paths:
           schema:
             type: object
             properties:
+              conversationId:
+                type: integer
+              authorId:
+                type: integer
               body:
                 type: string
               timestamp:
                 type: integer
+                description: Unix time, in seconds
+            required:
+              - conversationId
+              - authorId
+              - body
+              - timestamp
       responses:
-        "200":
-          description: Success
+        "201":
+          description: Message created
           schema:
-            type: object
-            properties:
-              id:
-                type: integer
-        "400":
-          description: Invalid input
+            $ref: "#/definitions/Message"
         "503":
           description: Unavailable
   "/message/{messageId}":
     delete:
       tags:
         - messages
-      summary: Delete one message
-      description: ""
+      summary: Delete one message (not working)
+      description: >-
+        Not working: the route is rewritten to a query filter (/messages?id=…), which json-server
+        cannot delete, so it always answers 404. Not used by the front.
       operationId: deleteMessage
       produces:
         - application/json
@@ -178,12 +194,8 @@ paths:
           required: true
           type: string
       responses:
-        "200":
-          description: Success
-        "401":
-          description: Bad Token
-        "503":
-          description: Unavailable
+        "404":
+          description: Always (see description)
   /users:
     get:
       tags:
@@ -207,7 +219,7 @@ paths:
       tags:
         - users
       summary: get specific user
-      description: ""
+      description: Returns an array holding the user, or an empty array if the user does not exist.
       operationId: getUser
       produces:
         - application/json
@@ -221,7 +233,9 @@ paths:
         "200":
           description: Success
           schema:
-            $ref: "#/definitions/User"
+            type: array
+            items:
+              $ref: "#/definitions/User"
         "503":
           description: Unavailable
 definitions:
@@ -244,6 +258,8 @@ definitions:
       lastMessageTimestamp:
         type: integer
         format: int32
+        x-nullable: true
+        description: Unix time (seconds) of the latest message, computed from the messages; null if none
   Message:
     type: object
     properties:
@@ -257,7 +273,9 @@ definitions:
         type: integer
         format: int32
       timestamp:
-        type: string
+        type: integer
+        format: int32
+        description: Unix time, in seconds
       body:
         type: string
   User:
@@ -269,4 +287,9 @@ definitions:
       nickname:
         type: string
       token:
+        type: string
+  Error:
+    type: object
+    properties:
+      error:
         type: string
