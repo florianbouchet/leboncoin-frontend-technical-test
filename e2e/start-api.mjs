@@ -12,7 +12,7 @@ copyFileSync('src/server/db.json', db)
 
 const server = spawn(
   'node_modules/.bin/json-server',
-  ['--watch', db, '--routes', 'src/server/routes.json', '--middlewares', 'src/server/middleware/conversations.js', '--port', PORT, '--quiet'],
+  ['--watch', db, '--routes', 'src/server/routes.json', '--middlewares', 'src/server/middleware/conversations.js', '--host', '127.0.0.1', '--port', PORT, '--quiet'],
   { stdio: 'inherit' },
 )
 const stop = () => server.kill()

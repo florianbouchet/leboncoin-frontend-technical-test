@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 // Parcours de bout en bout contre les deux VRAIS serveurs (json-server + build de production Next.js).
+// Adresse IPv4 explicite : dans un conteneur Linux, json-server peut n'écouter que sur ::1 alors que le fetch du
+// serveur Next résout localhost en 127.0.0.1 (le rendu serveur échouait en CI, le navigateur essayant les deux).
 // Ports dédiés : ne gêne pas un `npm run dev` / `npm run start-server` déjà lancé.
 const API_PORT = 3105
 const APP_PORT = 3100
@@ -27,14 +29,14 @@ export default defineConfig({
   webServer: [
     {
       command: 'node e2e/start-api.mjs',
-      url: `http://localhost:${API_PORT}/users`,
+      url: `http://127.0.0.1:${API_PORT}/users`,
       reuseExistingServer: false,
     },
     {
       // NEXT_PUBLIC_API_URL est inscrite au build : build dédié, pointé sur l'API de test.
       command: `npm run build && npx next start -p ${APP_PORT}`,
       url: `http://localhost:${APP_PORT}/connexion`,
-      env: { NEXT_PUBLIC_API_URL: `http://localhost:${API_PORT}`, NEXT_TELEMETRY_DISABLED: '1' },
+      env: { NEXT_PUBLIC_API_URL: `http://127.0.0.1:${API_PORT}`, NEXT_TELEMETRY_DISABLED: '1' },
       timeout: 240_000,
       reuseExistingServer: !CI,
     },
