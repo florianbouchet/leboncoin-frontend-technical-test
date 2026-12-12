@@ -148,6 +148,17 @@ describe('Page conversation', () => {
     expect(scrollIntoView).toHaveBeenCalled()
   })
 
+  it("affiche un message contenant du HTML en texte brut, sans jamais l'interpréter", async () => {
+    // Les messages viennent d'autres utilisateurs : du HTML injecté ne doit créer aucun élément.
+    const injected = '<img src="x" onerror="alert(1)"> <b>gras</b>'
+    mockApi({ messagesResponse: Promise.resolve([{ ...messages[0], body: injected }]) })
+    renderWithClient(<ConversationPage />)
+
+    const log = await screen.findByRole('log')
+    expect(await screen.findByText(injected)).toBeInTheDocument()
+    expect(log.querySelector('img, b, [onerror]')).toBeNull()
+  })
+
   it('annonce le chargement', () => {
     mockApi({ messagesResponse: new Promise(() => {}) })
     renderWithClient(<ConversationPage />)
