@@ -7,7 +7,10 @@
 // - lastMessageTimestamp calculé à partir des messages (le plus récent), null si la conversation
 //   n'en contient aucun : la valeur stockée pouvait annoncer un « dernier message » inexistant ;
 // - création par la route documentée POST /conversations/:userId (body : { recipientId }) : sans ce
-//   middleware, la réécriture de routes.json perdait l'expéditeur, et rien n'était vérifié.
+//   middleware, la réécriture de routes.json perdait l'expéditeur, et rien n'était vérifié ;
+// - temps réel : flux GET /events et signal aux participants à chaque création (voir events.js).
+
+const { notifyConversation, subscribe, watchMessageCreation } = require('./events')
 
 /** Ajoute la date du message le plus récent (null si aucun), sur une copie. */
 function withLastMessage(conversation, messages) {
@@ -82,9 +85,21 @@ function createConversation(req, res) {
   db.write()
 
   res.status(201).json(created)
+  notifyConversation(db, created.id)
 }
 
 module.exports = (req, res, next) => {
+  if (/^\/events(\?|$)/.test(req.url) && req.method === 'GET') {
+    subscribe(req, res)
+    return
+  }
+
+  if (/^\/messages(\?|$)/.test(req.url) && req.method === 'POST') {
+    watchMessageCreation(req, res)
+    next()
+    return
+  }
+
   if (/conversations/.test(req.url) && req.method === 'GET') {
     listConversations(req, res)
     return

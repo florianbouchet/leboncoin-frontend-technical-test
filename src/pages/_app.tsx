@@ -4,6 +4,7 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { HydrationBoundary, QueryClientProvider } from '@tanstack/react-query'
 import { AppHeader } from '../components/AppHeader/AppHeader'
+import { RealtimeUpdates } from '../components/RealtimeUpdates/RealtimeUpdates'
 import { InitialUserIdContext } from '../hooks/useLoggedUserId'
 import { makeQueryClient } from '../lib/queryClient'
 import { CONTENT_ID, focusPageTitle } from '../utils/focusPageTitle'
@@ -39,6 +40,7 @@ export default function App({ Component, pageProps }: AppProps) {
           Aller au contenu
         </a>
         {router.pathname !== LOGIN_PATH && <AppHeader />}
+        <RealtimeUpdates />
         <div id={CONTENT_ID} tabIndex={-1} className="content">
           <Component {...pageProps} />
         </div>

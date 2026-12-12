@@ -1,9 +1,14 @@
+import { useSyncExternalStore } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getMessages } from '../api/messages'
+import { isRealtimeConnected, subscribeToRealtime } from '../api/realtime'
 import { useLoggedUserId } from './useLoggedUserId'
 import { mutationKeys, queryKeys } from './queryKeys'
 
-const POLL_INTERVAL_MS = 5_000
+/** Interrogation régulière sans flux temps réel (coupé, ou panne). */
+export const POLL_INTERVAL_MS = 5_000
+/** Flux temps réel ouvert : simple filet de secours, pour rattraper un signal perdu. */
+export const REALTIME_POLL_INTERVAL_MS = 30_000
 
 interface UseMessagesOptions {
   /** false tant qu'on ne sait pas si la conversation est bien la mienne : aucune requête n'est envoyée. */
@@ -13,6 +18,7 @@ interface UseMessagesOptions {
 export function useMessages(conversationId: number, { enabled = true }: UseMessagesOptions = {}) {
   const userId = useLoggedUserId()
   const queryClient = useQueryClient()
+  const realtime = useSyncExternalStore(subscribeToRealtime, isRealtimeConnected, () => false)
 
   return useQuery({
     queryKey: queryKeys.messages(conversationId),
@@ -22,6 +28,8 @@ export function useMessages(conversationId: number, { enabled = true }: UseMessa
     refetchInterval: () =>
       queryClient.isMutating({ mutationKey: mutationKeys.sendMessage(conversationId) }) > 0
         ? false
-        : POLL_INTERVAL_MS,
+        : realtime
+          ? REALTIME_POLL_INTERVAL_MS
+          : POLL_INTERVAL_MS,
   })
 }
