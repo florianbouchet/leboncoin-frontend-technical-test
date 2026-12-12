@@ -119,3 +119,29 @@ test('rendu serveur : sans JavaScript, la liste et les messages sont déjà dans
 
   await context.close()
 })
+
+test('temps réel : un message envoyé par l’autre participant apparaît en moins de 3 s, sans recharger la page', async ({ browser, baseURL }) => {
+  // Deux navigateurs : Thibaut (compte 1) lit la conversation 1, Jeremie (compte 2) lui répond.
+  const thibaut = await browser.newContext()
+  const jeremie = await browser.newContext()
+  await thibaut.addCookies([{ name: 'lbc_user_id', value: '1', url: baseURL! }])
+  await jeremie.addCookies([{ name: 'lbc_user_id', value: '2', url: baseURL! }])
+  const reader = await thibaut.newPage()
+  const writer = await jeremie.newPage()
+
+  // Flux ouvert côté lecteur avant l'envoi.
+  const stream = reader.waitForResponse((response) => response.url().includes('/events?userId=1'))
+  await reader.goto('/conversations/1')
+  await stream
+  await writer.goto('/conversations/1')
+
+  const body = unique('Réponse en direct')
+  await writer.getByLabel('Votre message').fill(body)
+  await writer.getByLabel('Votre message').press('Enter')
+
+  // Plus court que l'interrogation de secours : seul le flux peut l'amener à temps.
+  await expect(reader.getByText(body)).toBeVisible({ timeout: 3_000 })
+
+  await thibaut.close()
+  await jeremie.close()
+})
