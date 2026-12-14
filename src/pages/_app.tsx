@@ -4,6 +4,7 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { HydrationBoundary, QueryClientProvider } from '@tanstack/react-query'
 import { AppHeader } from '../components/AppHeader/AppHeader'
+import { ErrorBoundary } from '../components/ErrorBoundary/ErrorBoundary'
 import { RealtimeUpdates } from '../components/RealtimeUpdates/RealtimeUpdates'
 import { InitialUserIdContext } from '../hooks/useLoggedUserId'
 import { makeQueryClient } from '../lib/queryClient'
@@ -42,7 +43,9 @@ export default function App({ Component, pageProps }: AppProps) {
         {router.pathname !== LOGIN_PATH && <AppHeader />}
         <RealtimeUpdates />
         <div id={CONTENT_ID} tabIndex={-1} className="content">
-          <Component {...pageProps} />
+          <ErrorBoundary resetKey={router.asPath}>
+            <Component {...pageProps} />
+          </ErrorBoundary>
         </div>
         {/* Pas sur la conversation : elle occupe tout l'écran, saisie collée en bas. */}
         {router.pathname !== '/conversations/[id]' && (
