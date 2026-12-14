@@ -25,8 +25,8 @@ Ou avec Docker : `docker compose -f docker-compose.local.yml up --build` (appli 
 
 | Commande | Rôle |
 |---|---|
-| `npm test` | 209 tests Jest + Testing Library (dont règles d'accessibilité axe et tests de l'API) |
-| `npm run test:e2e` | 14 parcours Playwright (7 en desktop, 7 en mobile) contre le build de production et la vraie API, avec axe dans le vrai navigateur |
+| `npm test` | 220 tests Jest + Testing Library (dont règles d'accessibilité axe et tests de l'API) |
+| `npm run test:e2e` | 16 parcours Playwright (8 en desktop, 8 en mobile) contre le build de production et la vraie API, avec axe dans le vrai navigateur |
 | `npm run typecheck` / `npm run lint` / `npm run build` | Types, lint, build de production |
 
 La CI GitHub (`.github/workflows/test.yml`) lance tout cela à chaque push : types, lint, tests et build dans un
@@ -42,7 +42,8 @@ job, parcours E2E dans un autre.
 - **Garde-fous** : double envoi impossible, message vide refusé, limite de 1000 caractères (compteur, texte jamais
   tronqué), erreurs réseau et HTTP traduites en messages clairs avec « Réessayer », états de chargement
   (squelettes), liste vide, conversation introuvable, données incohérentes de l'API traitées, données déjà
-  affichées conservées si un rechargement échoue (bandeau « Connexion au serveur perdue »).
+  affichées conservées si un rechargement échoue (bandeau « Connexion au serveur perdue »), filet en cas d'erreur
+  de rendu (écran d'erreur avec « Recharger la page » au lieu d'une page blanche), pages 404 et 500 en français.
 - **Bonus 1** : page « Nouvelle conversation » (sans soi-même, conversation existante ouverte au lieu d'un doublon).
 - **Bonus 2** : sélecteur « Réseau » dans l'en-tête pour simuler une panne (serveur injoignable, erreur 500,
   serveur lent) ; un message non envoyé reste affiché avec « Réessayer » et « Supprimer ».
@@ -107,10 +108,13 @@ machine et d'un passage à l'autre.
    Même faille et même correctif pour le flux temps réel, ouvert avec un `userId` déclaré par le client (il ne
    transmet que des numéros de conversation, aucun contenu).
 2. **Clé d'idempotence** sur l'envoi : un « Réessayer » après une réponse perdue crée aujourd'hui un doublon.
-3. **Pagination** des messages pour les longues conversations.
+3. **Pagination** des messages pour les longues conversations, et **virtualisation** des listes (seules les lignes
+   visibles dans la page) si elles deviennent très longues.
 4. **Limitation du nombre de requêtes** par client sur l'envoi, pour qu'un client ne puisse pas inonder l'API.
 5. **Mise en cache de `/users`**, une liste qui change rarement.
 6. **PWA** : l'envoi hors ligne demanderait une file d'attente des messages et la gestion des conflits.
+7. **Suivi en production** : mesurer les Core Web Vitals chez les vrais utilisateurs (RUM) et remonter les erreurs
+   (celles du filet d'erreur de rendu, des appels à l'API) vers un outil de suivi, avec des alertes.
 
 ## Méthode
 
@@ -191,8 +195,8 @@ Or with Docker: `docker compose -f docker-compose.local.yml up --build` (app :30
 
 | Command | Purpose |
 |---|---|
-| `npm test` | 209 Jest + Testing Library tests (including axe accessibility rules and API tests) |
-| `npm run test:e2e` | 14 Playwright journeys (7 on desktop, 7 on mobile) against the production build and the real API, with axe in the real browser |
+| `npm test` | 220 Jest + Testing Library tests (including axe accessibility rules and API tests) |
+| `npm run test:e2e` | 16 Playwright journeys (8 on desktop, 8 on mobile) against the production build and the real API, with axe in the real browser |
 | `npm run typecheck` / `npm run lint` / `npm run build` | Types, lint, production build |
 
 The GitHub CI (`.github/workflows/test.yml`) runs all of this on every push: types, lint, tests and build in one
@@ -207,7 +211,8 @@ job, E2E journeys in another.
 - **Safety guards**: no double sending, empty messages refused, 1000-character limit (counter, text never
   truncated), network and HTTP errors turned into clear messages with « Réessayer » (retry), loading states
   (skeletons), empty list, conversation not found, inconsistent API data handled, data already on screen kept when
-  a refetch fails (« Connexion au serveur perdue » banner).
+  a refetch fails (« Connexion au serveur perdue » banner), a safety net for rendering errors (an error screen
+  with « Recharger la page » (reload) instead of a blank page), 404 and 500 pages in French.
 - **Bonus 1**: « Nouvelle conversation » page (yourself excluded, an existing conversation is opened instead of a
   duplicate).
 - **Bonus 2**: « Réseau » selector in the header to simulate an outage (server unreachable, 500 error, slow
@@ -273,10 +278,13 @@ one run to another.
    and same fix for the real-time stream, opened with a `userId` declared by the client (it only carries
    conversation ids, no content).
 2. **Idempotency key** on sending: a « Réessayer » after a lost response currently creates a duplicate.
-3. **Pagination** of messages for long conversations.
+3. **Pagination** of messages for long conversations, and **virtualization** of the lists (only the visible rows
+   in the page) if they get very long.
 4. **Rate limiting** per client on sending, so a client cannot flood the API.
 5. **Caching `/users`**, a list that rarely changes.
 6. **PWA**: offline sending would need a message queue and conflict handling.
+7. **Production monitoring**: measure Core Web Vitals on real users (RUM) and report errors (from the rendering
+   safety net and from API calls) to a monitoring tool, with alerts.
 
 ### Method
 
