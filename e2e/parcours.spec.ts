@@ -145,3 +145,15 @@ test('temps réel : un message envoyé par l’autre participant apparaît en mo
   await thibaut.close()
   await jeremie.close()
 })
+
+test('adresse inconnue : page 404 en français, avec un retour aux conversations', async ({ page }) => {
+  await logIn(page, 1)
+
+  const response = await page.goto('/page-inexistante')
+  expect(response?.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1, name: 'Page introuvable' })).toBeVisible()
+  await expectNoAccessibilityViolations(page)
+
+  await page.getByRole('link', { name: 'Retour aux conversations' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Messages' })).toBeVisible()
+})
